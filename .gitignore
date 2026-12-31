@@ -1,0 +1,13 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# Local packaging output
+/release/
+/dist/
+/preview/
+*.zip
+
+# Local test data / logs
+*.log
+rust-test-*/

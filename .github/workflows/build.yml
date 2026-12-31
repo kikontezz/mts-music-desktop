@@ -1,0 +1,87 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry and target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Unit tests
+        run: cargo test --locked
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Prepare installer staging
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"(.+)"').Matches[0].Groups[1].Value
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          New-Item -ItemType Directory -Force release\staging | Out-Null
+          Copy-Item target\release\mts-music.exe release\staging\mts-music.exe
+          # MSVC links the WebView2 loader statically; GNU links WebView2Loader.dll
+          # dynamically. Shipping the x64 DLL next to the exe works for both.
+          $dll = Get-ChildItem "$env:USERPROFILE\.cargo\registry\src" -Recurse -Filter WebView2Loader.dll |
+            Where-Object { $_.FullName -match 'webview2-com-sys' -and $_.FullName -match '\\x64\\' } |
+            Select-Object -First 1
+          if (-not $dll) { Write-Error 'WebView2Loader.dll (x64) was not found in the cargo registry' }
+          Copy-Item $dll.FullName release\staging\WebView2Loader.dll
+
+      - name: Build portable zip
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item release\staging\* dist\
+          Copy-Item packaging\PORTABLE-README.txt dist\README.txt
+          Copy-Item LICENSE dist\LICENSE.txt
+          $zip = "MTS-Music-$env:APP_VERSION-windows-x64-portable.zip"
+          if (Test-Path $zip) { Remove-Item $zip }
+          Compress-Archive -Path dist\* -DestinationPath $zip
+
+      - name: Build installer (NSIS)
+        run: |
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) { $makensis = 'makensis.exe' }
+          & $makensis installer\installer.nsi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MTS-Music-${{ env.APP_VERSION }}-windows-x64
+          if-no-files-found: error
+          path: |
+            release/MTS-Music-Setup-*.exe
+            MTS-Music-*-windows-x64-portable.zip
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/MTS-Music-Setup-*.exe
+            MTS-Music-*-windows-x64-portable.zip

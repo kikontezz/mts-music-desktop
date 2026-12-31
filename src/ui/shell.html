@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;"
+    />
+    <title>МТС Музыка</title>
+    <style>
+{{CSS}}
+    </style>
+  </head>
+  <body>
+    <header id="titlebar" class="titlebar" aria-label="Заголовок окна">
+      <div class="brand" title="МТС Музыка — неофициальный десктопный клиент">
+        <img class="brand-icon" src="{{ICON}}" alt="" draggable="false" />
+        <span class="brand-name">МТС Музыка</span>
+        <span
+          class="brand-tag"
+          title="Неофициальный десктопный клиент. Не является продуктом ПАО «МТС» или «КИОН»."
+          >неофициальный клиент</span
+        >
+      </div>
+
+      <nav class="nav" aria-label="Навигация по сайту">
+        <button id="btn-back" class="icon-btn" type="button" title="Назад (Alt+←)" aria-label="Назад" disabled>
+          <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M9.75 3.25 5 8l4.75 4.75" />
+          </svg>
+        </button>
+        <button id="btn-forward" class="icon-btn" type="button" title="Вперёд (Alt+→)" aria-label="Вперёд" disabled>
+          <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M6.25 3.25 11 8l-4.75 4.75" />
+          </svg>
+        </button>
+        <button id="btn-reload" class="icon-btn" type="button" title="Обновить (F5)" aria-label="Обновить">
+          <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M13.25 8A5.25 5.25 0 1 1 11.7 4.2" />
+            <path d="M13.4 2.7v3.2h-3.2" />
+          </svg>
+        </button>
+        <button id="btn-home" class="icon-btn" type="button" title="На главную" aria-label="На главную">
+          <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2.6 7.5 8 3l5.4 4.5" />
+            <path d="M4.2 6.6V13h7.6V6.6" />
+          </svg>
+        </button>
+      </nav>
+
+      <div class="drag-space" aria-hidden="true"></div>
+
+      <div class="right">
+        <button id="btn-auth" class="auth-chip auth-chip--login" type="button" title="Войти в аккаунт МТС">
+          Войти
+        </button>
+        <button id="btn-menu" class="icon-btn" type="button" title="Меню приложения" aria-label="Меню приложения">
+          <svg class="ico ico-fill" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="3.2" cy="8" r="1.3" />
+            <circle cx="8" cy="8" r="1.3" />
+            <circle cx="12.8" cy="8" r="1.3" />
+          </svg>
+        </button>
+        <div class="win-controls" role="group" aria-label="Управление окном">
+          <button id="btn-min" class="win-btn" type="button" title="Свернуть" aria-label="Свернуть">
+            <svg class="win-ico" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M1 5.5h8" />
+            </svg>
+          </button>
+          <button id="btn-max" class="win-btn" type="button" title="Развернуть" aria-label="Развернуть">
+            <svg id="ico-max" class="win-ico" viewBox="0 0 10 10" aria-hidden="true">
+              <rect x="1.25" y="1.25" width="7.5" height="7.5" rx="1.1" />
+            </svg>
+            <svg id="ico-restore" class="win-ico" viewBox="0 0 10 10" aria-hidden="true" hidden>
+              <rect x="1" y="3" width="6" height="6" rx="1" />
+              <path d="M3.4 3V2.4A1.4 1.4 0 0 1 4.8 1h2.8A1.4 1.4 0 0 1 9 2.4v2.8A1.4 1.4 0 0 1 7.6 6.6h-.6" />
+            </svg>
+          </button>
+          <button id="btn-close" class="win-btn win-btn--close" type="button" title="Закрыть" aria-label="Закрыть">
+            <svg class="win-ico" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M1.2 1.2 8.8 8.8M8.8 1.2 1.2 8.8" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="progress" class="progress" aria-hidden="true"></div>
+    </header>
+
+    <main class="backdrop" aria-hidden="true">
+      <div class="backdrop-glow"></div>
+    </main>
+
+    <script>
+{{JS}}
+    </script>
+  </body>
+</html>
