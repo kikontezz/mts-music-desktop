@@ -58,15 +58,33 @@ jobs:
           Copy-Item release\staging\* dist\
           Copy-Item packaging\PORTABLE-README.txt dist\README.txt
           Copy-Item LICENSE dist\LICENSE.txt
-          $zip = "MTS-Music-$env:APP_VERSION-windows-x64-portable.zip"
+          $zip = "release\MTS-Music-$env:APP_VERSION-windows-x64-portable.zip"
           if (Test-Path $zip) { Remove-Item $zip }
           Compress-Archive -Path dist\* -DestinationPath $zip
 
       - name: Build installer (NSIS)
         run: |
           $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) {
+            choco install nsis -y --no-progress
+            $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          }
           if (-not (Test-Path $makensis)) { $makensis = 'makensis.exe' }
           & $makensis installer\installer.nsi
+
+      - name: Generate checksums
+        run: |
+          $files = @(
+            "release\MTS-Music-Setup-$env:APP_VERSION.exe",
+            "release\MTS-Music-$env:APP_VERSION-windows-x64-portable.zip"
+          )
+          $lines = foreach ($f in $files) {
+            if (-not (Test-Path $f)) { throw "Missing release file: $f" }
+            $hash = (Get-FileHash $f -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path $f -Leaf)"
+          }
+          $lines | Set-Content -Path release\SHA256SUMS.txt -Encoding ascii
+          Get-Content release\SHA256SUMS.txt
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -75,13 +93,16 @@ jobs:
           if-no-files-found: error
           path: |
             release/MTS-Music-Setup-*.exe
-            MTS-Music-*-windows-x64-portable.zip
+            release/MTS-Music-*-windows-x64-portable.zip
+            release/SHA256SUMS.txt
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          name: МТС Музыка ${{ env.APP_VERSION }}
+          body_path: .github/release-notes.md
           files: |
             release/MTS-Music-Setup-*.exe
-            MTS-Music-*-windows-x64-portable.zip
+            release/MTS-Music-*-windows-x64-portable.zip
+            release/SHA256SUMS.txt
